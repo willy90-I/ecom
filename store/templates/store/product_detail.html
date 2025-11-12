@@ -1,0 +1,58 @@
+{% extends 'store/main.html' %}
+{% load static %}
+{% block content %}
+
+<div class="container mt-5">
+    <div class="row">
+        <div class="col-md-5 text-center">
+            <img src="{{ product.imageURL }}" alt="{{ product.name }}" class="img-fluid rounded shadow" style="max-height: 350px; object-fit: contain;">
+        </div>
+
+        <div class="col-md-7">
+            <h2 class="fw-bold">{{ product.name }}</h2>
+            <p class="text-muted">Catégorie : {{ product.category.name }}</p>
+            <h4 class="text-warning fw-bold">{{ product.price }} FCFA</h4>
+            <hr>
+
+            <p class="mt-3">{{ product.description }}</p>
+
+            <div class="mt-4">
+                <button data-product="{{ product.id }}" data-action="add" class="btn btn-success update-cart me-2">
+                    🛒 Ajouter au panier
+                </button>
+                <a href="{% url 'store' %}" class="btn btn-outline-secondary">
+                    ← Retour à la boutique
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <hr class="my-5">
+
+    <!-- Section de suggestions -->
+    <div class="mt-4">
+        <h3 class="text-center mb-4">Produits similaires</h3>
+        <div class="row">
+            {% for item in product.category.product_set.all|slice:":4" %}
+                {% if item.id != product.id %}
+                <div class="col-md-3 mb-4">
+                    <div class="card h-100 shadow-sm">
+                        <a href="{% url 'product_detail' item.id %}">
+                            <img src="{{ item.imageURL }}" alt="{{ item.name }}" class="card-img-top" style="height: 180px; object-fit: contain;">
+                        </a>
+                        <div class="card-body text-center">
+                            <h6 class="card-title">{{ item.name }}</h6>
+                            <p class="text-warning fw-bold">{{ item.price }} FCFA</p>
+                            <a href="{% url 'product_detail' item.id %}" class="btn btn-outline-warning btn-sm">Voir</a>
+                        </div>
+                    </div>
+                </div>
+                {% endif %}
+            {% empty %}
+                <p class="text-center">Aucun produit similaire trouvé.</p>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+
+{% endblock %}

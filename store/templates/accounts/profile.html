@@ -1,0 +1,97 @@
+
+{% extends 'store/main.html' %}
+{% block content %}
+<div class="container mt-5 col-md-6">
+  <h2 class="text-center mb-4">Mon Profil</h2>
+
+
+  <div id="msg" class="alert d-none" role="alert"></div>
+
+  <div class="text-center mb-3">
+    <img id="avatarPreview" 
+         src="{% if customer.avatar %}{{ customer.avatar.url }}{% else %}/static/images/default-avatar.png{% endif %}" 
+         alt="Avatar" class="rounded-circle" width="120" height="120">
+         <div>
+          <input type="file" id="avatarInput" class="form-control mt-2" style="display:none;">
+          <button class="btn btn-sm btn-outline-secondary mt-2" id="changeAvatarBtn">Changer l'avatar</button>
+         </div>
+  </div>
+   
+
+  <form id="profileForm" method="post" enctype="multipart/form-data">
+    {% csrf_token %}
+    <div class="form-group mb-3">
+      <label>Nom d'utilisateur</label>
+      <input type="text" class="form-control" value="{{ user.username }}" disabled>
+    </div>
+    <div class="form-group mb-3">
+      <label>Nom complet</label>
+      <input type="text" name="name" class="form-control" value="{{ customer.name }}">
+    </div>
+    <div class="form-group mb-3">
+      <label>Email</label>
+      <input type="email" name="email" class="form-control" value="{{ user.email }}">
+    </div>
+    <button type="submit" class="btn btn-primary w-100">Mettre à jour</button>
+  </form>
+
+  <a href="{% url 'logout' %}" class="btn btn-danger mt-3 w-100">Se déconnecter</a>
+
+  <!-- Historique des commandes -->
+  <div class="mt-5">
+    <h4>Historique des commandes</h4>
+    {% if orders %}
+      <ul class="list-group">
+        {% for order in orders %}
+          <li class="list-group-item d-flex justify-content-between align-items-center">
+            Commande #{{ order.id }} - {{ order.date_ordered|date:"d M Y" }}
+            <span class="badge bg-success rounded-pill">{{ order.get_cart_total|floatformat:2 }} fcfa</span>
+          </li>
+        {% endfor %}
+      </ul>
+    {% else %}
+      <p class="text-muted">Vous n'avez encore passé aucune commande.</p>
+    {% endif %}
+  </div>
+</div>
+
+<script>
+  const changeAvatarBtn = document.getElementById('changeAvatarBtn');
+  const avatarInput = document.getElementById('avatarInput');
+  const avatarPreview = document.getElementById('avatarPreview');
+
+  changeAvatarBtn.addEventListener('click', () => avatarInput.click());
+
+  avatarInput.addEventListener('change', (e) => {
+    const file = e.target.files[0];
+    if(file){
+      avatarPreview.src = URL.createObjectURL(file);
+    }
+  });
+  
+  const profileForm = document.getElementById('profileForm');
+  const msg = document.getElementById('msg');
+
+  profileForm.addEventListener('submit', async function(e){
+    e.preventDefault();
+    const formData = new FormData(this);
+    const response = await fetch("{% url 'profile' %}", {
+      method: 'POST',
+      headers: {
+        'X-CSRFToken': '{{ csrf_token }}'
+      },
+      body: formData
+    });
+    const data = await response.json();
+
+    msg.classList.remove('d-none', 'alert-success', 'alert-danger');
+    if(data.success){
+      msg.classList.add('alert-success');
+      msg.textContent = "Profil mis à jour avec succès !";
+    } else {
+      msg.classList.add('alert-danger');
+      msg.textContent = "Erreur : " + data.error;
+    }
+  });
+</script>
+{% endblock %}

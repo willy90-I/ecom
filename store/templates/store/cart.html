@@ -1,0 +1,55 @@
+{% extends 'store/main.html' %}
+{% load static %}
+{% block content %}
+	<div class="row">
+		<div class="col-lg-12">
+			<div class="box-element">
+
+				<a  class="btn btn-outline-dark" href="{% url 'store' %}">&#x2190; Continuer les achats</a>
+
+				<br>
+				<br>
+				<table class="table">
+					<tr>
+						<th><h5>Articles: <strong>{{order.get_cart_items}}</strong></h5></th>
+						<th><h5>Total:<strong> {{order.get_cart_total|floatformat:2}}fcfa</strong></h5></th>
+						<th>
+							<a  style="float:right; margin:5px;" class="btn btn-success" href="{% url 'checkout' %}">Paiement</a>
+						</th>
+					</tr>
+				</table>
+
+			</div>
+
+			<br>
+			<div class="box-element">
+				<div class="cart-row">
+					<div style="flex:2"></div>
+					<div style="flex:2"><strong>Article</strong></div>
+					<div style="flex:1"><strong>Prix</strong></div>
+					<div style="flex:1"><strong>Quantité</strong></div>
+					<div style="flex:1"><strong>Total</strong></div>
+				</div>
+				{% for item in items %}
+				<div class="cart-row">
+					<div style="flex:2"><img class="row-image" src="{{item.product.imageURL}}"></div>
+					<div style="flex:2"><p>{{item.product.name}}</p></div>
+					<div style="flex:1"><p>{{item.product.price|floatformat:2}}fcfa</p></div>
+					<div style="flex:1">
+						<div class="quantity">
+							<div class="quantity-control d-flex align-items-center justify-content-center">
+								<img data-product="{{item.product.id}}" data-action="add" class="chg-quantity update-cart" src="{% static  'images/plus.png' %}">
+
+								<input type="text" class="form-control text-center mx-2"
+									value="{{item.quantity}}" readonly style="width:60px;">
+								<img data-product="{{item.product.id}}"  data-action="remove" class="chg-quantity update-cart" src="{% static  'images/moins.jpeg' %}">
+							</div>
+						</div>
+					</div>
+					<div style="flex:1"><p>{{item.get_total|floatformat:2}}fcfa</p></div>
+				</div>
+				{% endfor %}
+			</div>
+		</div>
+	</div>
+{% endblock content %}
